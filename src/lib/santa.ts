@@ -115,7 +115,10 @@ function getStore(): CartaRegistro[] {
   return globalForSanta.__santaCartasStore;
 }
 
-export function guardarCarta(input: CartaInput): CartaRegistro {
+export function guardarCarta(
+  input: CartaInput,
+  respuestaPersonalizada?: string
+): CartaRegistro {
   const nombre = input.nombre.trim();
   const ciudad = input.ciudad.trim();
   const carta = input.carta.trim();
@@ -125,7 +128,9 @@ export function guardarCarta(input: CartaInput): CartaRegistro {
     nombre,
     ciudad,
     carta,
-    respuesta: generarRespuesta({ nombre, ciudad, carta }),
+    respuesta:
+      respuestaPersonalizada?.trim() ||
+      generarRespuesta({ nombre, ciudad, carta }),
     fecha: new Date().toISOString(),
   };
 

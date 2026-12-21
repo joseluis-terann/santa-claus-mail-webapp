@@ -6,31 +6,31 @@
 }
 
 .papel-antiguo {
-  background-color: #f2e4c9;
+  background-color: #f4ede0;
   background-image:
-    radial-gradient(ellipse at 15% 10%, rgba(255, 250, 238, 0.75) 0%, transparent 55%),
-    radial-gradient(ellipse at 85% 90%, rgba(196, 162, 108, 0.25) 0%, transparent 55%),
+    radial-gradient(ellipse at 12% 8%, rgba(255, 252, 245, 0.85) 0%, transparent 55%),
+    radial-gradient(ellipse at 88% 92%, rgba(200, 155, 60, 0.14) 0%, transparent 55%),
     repeating-linear-gradient(
       to bottom,
       transparent 0px,
       transparent 31px,
-      rgba(154, 123, 74, 0.08) 31px,
-      rgba(154, 123, 74, 0.08) 32px
+      rgba(15, 35, 66, 0.045) 31px,
+      rgba(15, 35, 66, 0.045) 32px
     );
 }
 
 .postal-borde {
   background-image: repeating-linear-gradient(
     -45deg,
-    #781218 0px,
-    #781218 12px,
-    #f6ebd6 12px,
-    #f6ebd6 20px,
-    #0f3325 20px,
-    #0f3325 32px,
+    #991b1b 0px,
+    #991b1b 12px,
+    #fbf7ef 12px,
+    #fbf7ef 20px,
+    #0f2342 20px,
+    #0f2342 32px,
     #c89b3c 32px,
     #c89b3c 38px,
-    #f6ebd6 38px,
-    #f6ebd6 46px
+    #fbf7ef 38px,
+    #fbf7ef 46px
   );
 }

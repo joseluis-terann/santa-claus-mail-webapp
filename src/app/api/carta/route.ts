@@ -1,9 +1,18 @@
+import { GoogleGenAI } from "@google/genai";
 import { NextResponse, connection } from "next/server";
 import {
   MAX_CARTA_LENGTH,
   guardarCarta,
   obtenerCartasRecientes,
 } from "@/lib/santa";
+
+const MODEL_NAME = "gemini-3.8-flash";
+
+const ai = new GoogleGenAI({
+  vertexai: true,
+  project: "days-with-gemini-2026",
+  location: "global",
+});
 
 export async function GET() {
   await connection();
@@ -71,17 +80,54 @@ export async function POST(request: Request) {
     );
   }
 
-  const registro = guardarCarta({
-    nombre: nombreLimpio,
-    ciudad: ciudadLimpia,
-    carta: cartaLimpia,
-  });
+  try {
+    const aiResponse = await ai.models.generateContent({
+      model: MODEL_NAME,
+      contents: `Remitente: ${nombreLimpio}
+Ciudad: ${ciudadLimpia}
+Carta para Santa:
+"""
+${cartaLimpia}
+"""`,
+      config: {
+        systemInstruction:
+          "Eres Santa Claus respondiendo cartas desde el Polo Norte en español. Escribe una postal cálida, festiva, mágica y personalizada (entre 2 y 4 párrafos cortos). Dirígete al remitente por su nombre, menciona su ciudad, responde con cariño al contenido específico de su carta, menciona a los elfos, a Rodolfo o al trineo, y despídete con un saludo navideño firmado como Santa Claus desde el Polo Norte.",
+      },
+    });
 
-  return NextResponse.json(
-    {
-      carta: registro,
-      respuesta: registro.respuesta,
-    },
-    { status: 201 }
-  );
+    const respuesta = aiResponse.text?.trim();
+
+    if (!respuesta) {
+      return NextResponse.json(
+        { error: "Santa no pudo redactar su respuesta en este momento. Inténtalo nuevamente." },
+        { status: 502 }
+      );
+    }
+
+    const registro = guardarCarta(
+      {
+        nombre: nombreLimpio,
+        ciudad: ciudadLimpia,
+        carta: cartaLimpia,
+      },
+      respuesta
+    );
+
+    return NextResponse.json(
+      {
+        respuesta,
+        carta: registro,
+      },
+      { status: 201 }
+    );
+  } catch (err) {
+    console.error("Error al generar la respuesta de Santa con Vertex AI:", err);
+    return NextResponse.json(
+      {
+        error:
+          "Hubo un problema al conectar con el taller del Polo Norte. Inténtalo nuevamente en unos momentos.",
+      },
+      { status: 500 }
+    );
+  }
 }
