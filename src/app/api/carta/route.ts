@@ -7,6 +7,10 @@ import {
 } from "@/lib/santa";
 
 const MODEL_NAME = "gemini-3.8-flash";
+const MAX_OUTPUT_TOKENS = 600;
+
+const SANTA_SYSTEM_PROMPT =
+  "Eres Santa Claus, guardián de los buenos deseos y la esperanza decembrina. Responde en español con voz serena, luminosa y conmovedora en 3 párrafos cortos. Saluda al remitente por su nombre y reconoce la magia que viaja desde su ciudad hasta el Polo Norte; valora el sentimiento detrás de su carta, comparte cómo los elfos y el trineo se preparan para llevar paz y alegría, y cierra con un mensaje inspirador firmado como Santa Claus.";
 
 const ai = new GoogleGenAI({
   vertexai: true,
@@ -90,8 +94,8 @@ Carta para Santa:
 ${cartaLimpia}
 """`,
       config: {
-        systemInstruction:
-          "Eres Santa Claus respondiendo cartas desde el Polo Norte en español. Escribe una postal cálida, festiva, mágica y personalizada (entre 2 y 4 párrafos cortos). Dirígete al remitente por su nombre, menciona su ciudad, responde con cariño al contenido específico de su carta, menciona a los elfos, a Rodolfo o al trineo, y despídete con un saludo navideño firmado como Santa Claus desde el Polo Norte.",
+        systemInstruction: SANTA_SYSTEM_PROMPT,
+        maxOutputTokens: MAX_OUTPUT_TOKENS,
       },
     });
 
