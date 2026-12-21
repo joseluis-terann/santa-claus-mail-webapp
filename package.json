@@ -1,5 +1,5 @@
 {
-  "name": "clase-4",
+  "name": "santa-claus-mail-webapp",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@google-cloud/firestore": "^9.4.1",
     "@google/genai": "^3.10.0",
     "next": "16.5.1",
     "react": "19.3.1",

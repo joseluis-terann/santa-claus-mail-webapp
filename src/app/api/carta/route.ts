@@ -1,10 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
-import { NextResponse, connection } from "next/server";
-import {
-  MAX_CARTA_LENGTH,
-  guardarCarta,
-  obtenerCartasRecientes,
-} from "@/lib/santa";
+import { NextResponse } from "next/server";
+import { guardarCartaEnFirestore } from "@/lib/firestore";
+import { MAX_CARTA_LENGTH } from "@/lib/santa";
 
 const MODEL_NAME = "gemini-3.8-flash";
 const MAX_OUTPUT_TOKENS = 600;
@@ -14,23 +11,9 @@ const SANTA_SYSTEM_PROMPT =
 
 const ai = new GoogleGenAI({
   vertexai: true,
-  project: "days-with-gemini-2026",
+  project: process.env.GOOGLE_CLOUD_PROJECT || "days-with-gemini-2026",
   location: "global",
 });
-
-export async function GET() {
-  await connection();
-  const cartas = obtenerCartasRecientes();
-  return NextResponse.json(
-    { cartas },
-    {
-      status: 200,
-      headers: {
-        "Cache-Control": "no-store",
-      },
-    }
-  );
-}
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -84,6 +67,8 @@ export async function POST(request: Request) {
     );
   }
 
+  let respuesta: string | undefined;
+
   try {
     const aiResponse = await ai.models.generateContent({
       model: MODEL_NAME,
@@ -99,31 +84,7 @@ ${cartaLimpia}
       },
     });
 
-    const respuesta = aiResponse.text?.trim();
-
-    if (!respuesta) {
-      return NextResponse.json(
-        { error: "Santa no pudo redactar su respuesta en este momento. Inténtalo nuevamente." },
-        { status: 502 }
-      );
-    }
-
-    const registro = guardarCarta(
-      {
-        nombre: nombreLimpio,
-        ciudad: ciudadLimpia,
-        carta: cartaLimpia,
-      },
-      respuesta
-    );
-
-    return NextResponse.json(
-      {
-        respuesta,
-        carta: registro,
-      },
-      { status: 201 }
-    );
+    respuesta = aiResponse.text?.trim();
   } catch (err) {
     console.error("Error al generar la respuesta de Santa con Vertex AI:", err);
     return NextResponse.json(
@@ -134,4 +95,36 @@ ${cartaLimpia}
       { status: 500 }
     );
   }
+
+  if (!respuesta) {
+    return NextResponse.json(
+      {
+        error:
+          "Santa no pudo redactar su respuesta en este momento. Inténtalo nuevamente.",
+      },
+      { status: 502 }
+    );
+  }
+
+  let id = crypto.randomUUID();
+
+  try {
+    id = await guardarCartaEnFirestore({
+      nombre: nombreLimpio,
+      ciudad: ciudadLimpia,
+      carta: cartaLimpia,
+      respuesta,
+    });
+  } catch (err) {
+    console.error("Error al guardar la carta en Firestore:", err);
+  }
+
+  return NextResponse.json(
+    {
+      id,
+      respuesta,
+      createdAt: new Date().toISOString(),
+    },
+    { status: 201 }
+  );
 }

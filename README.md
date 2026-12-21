@@ -1,38 +1,24 @@
-# santa-claus-mail-webapp
+# La Correspondencia de Santa
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Aplicación web full-stack construida con **Next.js (App Router)**, **TypeScript** y **Tailwind CSS** que permite enviar cartas a Santa Claus, recibir respuestas generadas con **Gemini** en Vertex AI en formato de postal navideña y consultar las cartas recientes.
 
-## Getting Started
+## Información del despliegue y configuración
 
-First, run the development server:
+- **URL en producción:** https://clase-4-875007324812.us-central1.run.app
+- **Servicio de datos:** Cloud Firestore (modo Native, colección `cartas`)
+- **Modelo de IA:** `gemini-3.8-flash` (Vertex AI, ubicación `global`)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+### System Prompt (`SANTA_SYSTEM_PROMPT`)
+
+```text
+Eres Santa Claus, guardián de los buenos deseos y la esperanza decembrina. Responde en español con voz serena, luminosa y conmovedora en 3 párrafos cortos. Saluda al remitente por su nombre y reconoce la magia que viaja desde su ciudad hasta el Polo Norte; valora el sentimiento detrás de su carta, comparte cómo los elfos y el trineo se preparan para llevar paz y alegría, y cierra con un mensaje inspirador firmado como Santa Claus.
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Ejecución local
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Abre [http://localhost:3000](http://localhost:3000) en tu navegador.

@@ -1,7 +1,9 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import type { CartaRegistro } from "@/lib/santa";
+import type { CartaPublica } from "@/lib/firestore";
+
+type PostalVista = CartaPublica & { carta?: string };
 
 const MAX_CARTA_LENGTH = 500;
 
@@ -52,16 +54,16 @@ export default function HomePage() {
   const [error, setError] = useState<string | null>(null);
 
   const [tabActiva, setTabActiva] = useState<TabActiva>("postal");
-  const [postalActual, setPostalActual] = useState<CartaRegistro | null>(null);
-  const [cartasRecientes, setCartasRecientes] = useState<CartaRegistro[]>([]);
+  const [postalActual, setPostalActual] = useState<PostalVista | null>(null);
+  const [cartasRecientes, setCartasRecientes] = useState<CartaPublica[]>([]);
   const [cargandoRecientes, setCargandoRecientes] = useState(false);
 
   const cargarRecientes = useCallback(async () => {
     setCargandoRecientes(true);
     try {
-      const res = await fetch("/api/carta", { cache: "no-store" });
+      const res = await fetch("/api/cartas", { cache: "no-store" });
       if (!res.ok) return;
-      const data = (await res.json()) as { cartas?: CartaRegistro[] };
+      const data = (await res.json()) as { cartas?: CartaPublica[] };
       if (Array.isArray(data.cartas)) {
         setCartasRecientes(data.cartas);
       }
@@ -77,9 +79,9 @@ export default function HomePage() {
 
     async function sincronizarInicial() {
       try {
-        const res = await fetch("/api/carta", { cache: "no-store" });
+        const res = await fetch("/api/cartas", { cache: "no-store" });
         if (!res.ok) return;
-        const data = (await res.json()) as { cartas?: CartaRegistro[] };
+        const data = (await res.json()) as { cartas?: CartaPublica[] };
         if (!cancelado && Array.isArray(data.cartas)) {
           setCartasRecientes(data.cartas);
         }
@@ -136,12 +138,13 @@ export default function HomePage() {
       });
 
       const data = (await res.json()) as {
+        id?: string;
         respuesta?: string;
-        carta?: CartaRegistro;
+        createdAt?: string;
         error?: string;
       };
 
-      const respuestaTexto = data.respuesta ?? data.carta?.respuesta;
+      const respuestaTexto = data.respuesta;
 
       if (!res.ok || !respuestaTexto) {
         setError(
@@ -150,13 +153,13 @@ export default function HomePage() {
         return;
       }
 
-      const nuevaPostal: CartaRegistro = data.carta ?? {
-        id: crypto.randomUUID(),
+      const nuevaPostal: PostalVista = {
+        id: data.id ?? crypto.randomUUID(),
         nombre: nombreLimpio,
         ciudad: ciudadLimpia,
         carta: cartaLimpia,
         respuesta: respuestaTexto,
-        fecha: new Date().toISOString(),
+        createdAt: data.createdAt ?? new Date().toISOString(),
       };
 
       setPostalActual(nuevaPostal);
@@ -171,7 +174,7 @@ export default function HomePage() {
     }
   }
 
-  function verPostalDeHistorial(registro: CartaRegistro) {
+  function verPostalDeHistorial(registro: CartaPublica) {
     setPostalActual(registro);
     setTabActiva("postal");
   }
@@ -440,7 +443,7 @@ export default function HomePage() {
                               Polo Norte · Oficial
                             </span>
                             <p className="mt-1 text-xs text-[#4b5668]">
-                              {formatearFecha(postalActual.fecha)}
+                              {formatearFecha(postalActual.createdAt)}
                             </p>
                           </div>
                           <div
@@ -460,15 +463,17 @@ export default function HomePage() {
                         {postalActual.respuesta}
                       </div>
 
-                      {/* Nota con la carta original */}
-                      <div className="mt-6 rounded-xl border border-[#d6c29d] bg-[#f4ede0] p-3.5 text-sm text-[#3d4756]">
-                        <p className="text-xs font-bold uppercase tracking-wider text-[#0f2342]">
-                          Tu carta enviada:
-                        </p>
-                        <p className="mt-1 italic text-[#1e293b]">
-                          &ldquo;{postalActual.carta}&rdquo;
-                        </p>
-                      </div>
+                      {/* Nota con la carta original (si está disponible en la sesión) */}
+                      {postalActual.carta && (
+                        <div className="mt-6 rounded-xl border border-[#d6c29d] bg-[#f4ede0] p-3.5 text-sm text-[#3d4756]">
+                          <p className="text-xs font-bold uppercase tracking-wider text-[#0f2342]">
+                            Tu carta enviada:
+                          </p>
+                          <p className="mt-1 italic text-[#1e293b]">
+                            &ldquo;{postalActual.carta}&rdquo;
+                          </p>
+                        </div>
+                      )}
                     </div>
                   </article>
                 ) : (
@@ -521,7 +526,7 @@ export default function HomePage() {
                                 </span>
                               </p>
                               <p className="text-xs text-[#4b5668]">
-                                {formatearFecha(item.fecha)}
+                                {formatearFecha(item.createdAt)}
                               </p>
                             </div>
                             <button
@@ -532,8 +537,8 @@ export default function HomePage() {
                               Ver postal
                             </button>
                           </div>
-                          <p className="mt-2.5 text-sm leading-relaxed text-[#1e293b]">
-                            {item.carta}
+                          <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[#1e293b]">
+                            {item.respuesta}
                           </p>
                         </li>
                       ))}
